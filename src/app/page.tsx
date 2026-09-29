@@ -1,6 +1,6 @@
 import { createClient } from '@/lib/supabase/server'
 
-export default async function Page() {
+export default async function Home() {
     const supabase = createClient();
 
     const { data, error } = await supabase
