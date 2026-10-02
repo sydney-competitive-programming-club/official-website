@@ -40,7 +40,7 @@ function LoginForm({ swapFunction }: AuthFormProps) {
                 <div className="flex justify-center mt-8">
                     <button className="border p-2 rounded-md hover:bg-blue-50" formAction={login}>Log In</button>
                 </div>
-                <div onClick={swapFunction}>
+                <div onClick={swapFunction} className="cursor-pointer">
                     <p className="pt-2 text-center">Not sign up yet?</p>
                 </div>
             </form>
@@ -80,7 +80,7 @@ function SignupForm({ swapFunction }: AuthFormProps) {
                 <div className="flex justify-center mt-8">
                     <button className="border p-2 rounded-md hover:bg-blue-50" formAction={signup}>Sign Up</button>
                 </div>
-                <div onClick={swapFunction}>
+                <div onClick={swapFunction} className="cursor-pointer">
                     <p className="pt-2 text-center">Have an account?</p>
                 </div>
             </form>
@@ -94,8 +94,8 @@ export default function Login() {
 
     return (
         <>
-            <div>
-                <div className="p-10 border rounded-lg m-10">
+            <div className="">
+                <div className="p-10 border rounded-lg m-10 md:mx-auto my-10 max-w-130 md:max-w-100">
                     {isLogin && (
                         <LoginForm swapFunction={() => setIsLogin(false)}/>
                     )}
