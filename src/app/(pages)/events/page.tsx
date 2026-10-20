@@ -1,5 +1,5 @@
 import Image from 'next/image';
-import placeholder_image from "$/assets/placeholder_image.jpeg";
+// import placeholder_image from "$/assets/placeholder_image.jpeg";
 
 export default function Events() {
     return (
@@ -14,7 +14,7 @@ export default function Events() {
                 <div className="border">
                     <h1 className="font-bold text-4xl">Upcoming events</h1>
                     <Image
-                        src={placeholder_image}
+                        src="/assets/placeholder_image.jpeg"
                         alt="Logo with about"
                         width={500}
                         height={500}
