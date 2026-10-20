@@ -38,7 +38,7 @@ export default function About() {
             <div className="flex flex-col gap-10 md:p-10 lg:p-20 xl:px-40 justify-center m-auto">
                 <div className="flex flex-col md:flex-row m-auto">
                     <img
-                        src="./assets/about.png"
+                        src="/assets/about.png"
                         alt="Logo with about"
                         width={500}
                         height={500}

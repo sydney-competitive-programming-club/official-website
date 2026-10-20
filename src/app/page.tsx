@@ -3,7 +3,7 @@ import Image from 'next/image';
 import type { ReactNode } from "react";
 import { AiOutlineDiscord, AiOutlineBarChart, AiOutlineInstagram } from "react-icons/ai";
 import { CgGym } from "react-icons/cg";
-import logo from "./assets/scpc_logo_name.png";
+// import logo from "./assets/scpc_logo_name.png";
 
 export default async function Home() {
     return (
@@ -11,7 +11,7 @@ export default async function Home() {
             <div className="p-12 py-20 md:p-20 lg:p-30 xl:p-40 flex flex-col gap-4">
                 <div className="flex justify-center">
                     <img 
-                        src={logo} 
+                        src="/assets/scpc_logo_name.png" 
                         alt="Logo with name (orange)"
                         width={700}
                         height={700}
