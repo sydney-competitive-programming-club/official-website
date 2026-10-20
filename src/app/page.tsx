@@ -11,7 +11,7 @@ export default async function Home() {
             <div className="p-12 py-20 md:p-20 lg:p-30 xl:p-40 flex flex-col gap-4">
                 <div className="flex justify-center">
                     <img 
-                        src="./assets/scpc_logo_name.png" 
+                        src={logo} 
                         alt="Logo with name (orange)"
                         width={700}
                         height={700}
