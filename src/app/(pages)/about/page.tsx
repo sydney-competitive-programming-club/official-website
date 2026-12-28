@@ -1,74 +1,102 @@
-import { ReactNode } from 'react';
-import Image from 'next/image';
-import about_us from "$/assets/about.png";
+import { createClient } from "@/lib/supabase/server";
 
-type DocSection = {
-    heading: string;
-    blocks: ReactNode[];
-};
+// Add your executives' names here.
+const EXECS = [
+  { role: "President", name: "" },
+  { role: "Vice President", name: "" },
+  { role: "Technical Director", name: "" },
+  { role: "Treasurer", name: "" },
+];
 
-export default function About() {
-  const sections: DocSection[] = [
-    {
-      heading: 'What do we work on?',
-      blocks: [
-        'Each training block mixes Codeforces ladders, LeetCode sets, AtCoder tasks, and in-house write-ups. We rotate themes (data structures, graph theory, DP, geometry) so there is always a clear focus.',
-        'Sessions alternate between guided walkthroughs, paired problem solving, and contest simulations. If you enjoy learning by doing, you will feel at home here.'
-      ]
-    },
-    {
-      heading: 'How we stay organised',
-      blocks: [
-        <>Announcements live on <a href="https://www.instagram.com/scpc_usyd/" target="_blank" rel="noopener noreferrer" className="text-orange-300 transition hover:text-orange-200">Instagram</a> — follow us to know when the next session kicks off.</>,
-        <>Prefer chat? The <a href="https://discord.gg/uhZbmVcpS7" target="_blank" rel="noopener noreferrer" className="text-orange-300 transition hover:text-orange-200">Discord</a> announcements channel mirrors the schedule, and we keep dedicated threads for accountability, editorials, and help.</>
-      ]
-    },
-    {
-      heading: 'Why ICPC and SPAR?',
-      blocks: [
-        <>The <strong>ICPC</strong> circuit is the gold standard for collegiate problem solving. Learn more about our region: <a href="https://sppcontests.org/south-pacific-icpc/" target="_blank" rel="noopener noreferrer" className="text-orange-300 transition hover:text-orange-200">ICPC South Pacific</a>.</>,
-        <>We qualify through <strong>SPAR</strong>. See expectations and past problems at <a href="https://sppcontests.org/about/" target="_blank" rel="noopener noreferrer" className="text-orange-300 transition hover:text-orange-200">sppcontests.org</a>. We structure our Gym sets to mirror their pacing so everyone feels ready by contest day.</>,
-        'New to competitive programming? We pair newcomers with a pod so you can ramp up without pressure.'
-      ]
-    }
-  ];
+const SECTIONS = [
+  { title: "What we work on", text: "Codeforces ladders, LeetCode sets, AtCoder tasks and our own write-ups, rotating through data structures, graphs, DP and geometry. Sessions mix walkthroughs, paired solving and contest practice." },
+  { title: "ICPC and SPAR", text: "ICPC is the gold standard for university problem solving. We qualify through SPAR, and our Gym sets mirror its pacing." },
+  { title: "All levels", text: "Chasing your first AC or preparing for World Finals, you’re welcome. We pair newcomers with a pod so you can ramp up without pressure." },
+];
 
-    return (
+const LINKS = [
+  ["Discord", "https://discord.gg/uhZbmVcpS7"],
+  ["Instagram", "https://www.instagram.com/scpc_usyd/"],
+  ["ICPC South Pacific", "https://sppcontests.org/south-pacific-icpc/"],
+  ["SPAR past problems", "https://sppcontests.org/about/"],
+];
+
+const COLOURS = ["#ffc247", "#ff6a00", "#ffffff", "#8a3b0b", "#777777"];
+
+type Stat = { kind: string; label: string; total: number };
+
+function Donut({ title, data }: { title: string; data: Stat[] }) {
+  const sum = data.reduce((n, d) => n + Number(d.total), 0);
+  let end = 0;
+  const slices = data.map((d, i) => {
+    const start = end;
+    end += (Number(d.total) / sum) * 100;
+    return `${COLOURS[i % COLOURS.length]} ${start}% ${end}%`;
+  });
+  return (
+    <div className="card cut"><div className="cut">
+      <h3 className="text-2xl">{title}</h3>
+      {!sum ? <p className="mt-3">Member figures will appear as people sign up.</p> : (
         <>
-            <div className="flex flex-col gap-10 md:p-10 lg:p-20 xl:px-40 justify-center m-auto">
-                <div className="flex flex-col md:flex-row m-auto">
-                    <img
-                        src="/assets/about.png"
-                        alt="Logo with about"
-                        width={500}
-                        height={500}
-                        className="md:w-100 md:h-100"
-                        loading="eager"
-                    />
-                    <div className="flex flex-col gap-3 p-2 max-w-160 m-auto">
-                        <h1 className="text-[28px] font-semibold">Sydney Competitive Programming Club</h1>
-                        <p>
-                            We&apos;re a student-led crew at the University of Sydney who think algorithms are more fun with friends. Founded in 2024, we grew out of late-night library sessions where we realised competitive programming is easier—and a lot more enjoyable—when you have a squad solving alongside you.
-                        </p>
-                        <p>
-                            We aim to keep things welcoming for every skill level: whether you&apos;re chasing your first AC or preparing for ICPC World Finals, you&apos;ll find peers, guidance, and plenty of chances to practice together.
-                        </p>
-                    </div>
-                </div>
-
-                <div className="flex flex-col gap-6 lg:m-10">
-                    {sections.map(({ heading, blocks }, idx) => (
-                        <article key={idx}>
-                            <h2 className="text-[24px] my-2">{heading}</h2>
-                            <div className="flex flex-col gap-3 max-w-260">
-                                {blocks.map((content, index) => (
-                                    <p key={index}>{content}</p>
-                                ))}
-                            </div>
-                        </article>
-                    ))}
-                </div>
-            </div>
+          <div aria-hidden className="mx-auto my-5 size-44 rounded-full" style={{ background: `conic-gradient(${slices.join(",")})`, mask: "radial-gradient(transparent 52%, #000 53%)" }} />
+          <ul>
+            {data.map((d, i) => (
+              <li key={d.label} className="flex items-center gap-2">
+                <span aria-hidden className="size-3" style={{ background: COLOURS[i % COLOURS.length] }} />
+                {d.label}: {d.total}
+              </li>
+            ))}
+          </ul>
         </>
-    );
+      )}
+    </div></div>
+  );
+}
+
+export default async function About() {
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("member_stats");
+  if (error) console.error(error.message);
+  const stats: Stat[] = data ?? [];
+
+  return (
+    <>
+      <div>
+        <h1 className="page-title">Solve it together</h1>
+        <p className="mt-3 max-w-2xl text-lg text-neutral-300">A student-led crew at the University of Sydney who think algorithms are more fun with friends. Founded in 2024, we grew out of late-night library sessions.</p>
+      </div>
+      <div className="grid gap-5 md:grid-cols-3">
+        {SECTIONS.map((s, i) => (
+          <div key={s.title} className={`card cut ${i === 2 ? "hot" : ""}`}><div className="cut">
+            <h2 className="mb-2 text-2xl">{s.title}</h2>
+            <p>{s.text}</p>
+          </div></div>
+        ))}
+      </div>
+      <section>
+        <h2 className="section-title">Our members</h2>
+        <div className="grid gap-5 md:grid-cols-2">
+          <Donut title="By starting year" data={stats.filter((s) => s.kind === "year")} />
+          <Donut title="By degree" data={stats.filter((s) => s.kind === "degree")} />
+        </div>
+      </section>
+      <section>
+        <h2 className="section-title">Executives</h2>
+        <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+          {EXECS.map((e) => (
+            <div key={e.role} className="card cut"><div className="cut">
+              <h3 className="text-xl">{e.role}</h3>
+              <p>{e.name || "Name coming soon"}</p>
+            </div></div>
+          ))}
+        </div>
+      </section>
+      <section>
+        <h2 className="section-title">Find us</h2>
+        <div className="flex flex-wrap gap-3">
+          {LINKS.map(([label, url]) => <a key={url} className="btn cut" href={url} target="_blank" rel="noopener noreferrer">{label}</a>)}
+        </div>
+      </section>
+    </>
+  );
 }
