@@ -1,8 +1,8 @@
 {
-  "pid": 46646,
-  "port": 5174,
+  "pid": 9532,
+  "port": 5173,
   "hostname": "localhost",
-  "appUrl": "http://localhost:5174",
-  "startedAt": 1792490296220,
+  "appUrl": "http://localhost:5173",
+  "startedAt": 1798426738854,
   "cwd": "/home/wolffy/Documents/GitHub/SCPC/official-website"
 }
